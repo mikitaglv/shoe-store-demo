@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Заказы{% endblock %}
+{% block content %}
+<h1 class="mb-4">Заказы</h1>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Номер заказа</th>
+            <th>Клиент</th>
+            <th>Дата</th>
+            <th>Товар</th>
+            <th>Количество</th>
+            <th>Статус</th>
+            {% if role == 'admin' %}
+            <th>Действия</th>
+            {% endif %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr>
+            <td>{{ order.order_id }}</td>
+            <td>{{ order.user.name }}</td>
+            <td>{{ order.order_date }}</td>
+            <td>{{ order.product.name }} ({{ order.product.article }})</td>
+            <td>{{ order.droduct_count }}</td>
+            <td>{{ order.status.name }}</td>
+            {% if role == 'admin' %}
+            <td>
+                <form method="post" action="{% url 'order_delete' order.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Удалить заказ?')">Удалить</button>
+                </form>
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="{% if role == 'admin' %}7{% else %}6{% endif %}" class="text-muted">Заказов нет.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
