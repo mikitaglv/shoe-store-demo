@@ -1,9 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
+from django.urls import reverse
 from .models import Product, Category, Order, Status, User
 
 
 def login_view(request):
+    next_url = request.GET.get('next') or request.POST.get('next') or reverse('product_list')
     if request.method == 'POST':
         login = request.POST.get('login')
         password = request.POST.get('password')
@@ -13,10 +15,10 @@ def login_view(request):
             request.session['user_id'] = user.id
             request.session['username'] = user.name
             request.session['role'] = role_map.get(user.role_id, 'user')
-            return redirect('product_list')
+            return redirect(next_url)
         except User.DoesNotExist:
-            return render(request, 'login.html', {'error': 'Неверный логин или пароль'})
-    return render(request, 'login.html')
+            return render(request, 'login.html', {'error': 'Неверный логин или пароль', 'next': next_url})
+    return render(request, 'login.html', {'next': next_url})
 
 
 def logout_view(request):
@@ -65,7 +67,7 @@ def product_list(request):
 def order_list(request):
     role = get_role(request)
     if role not in ('manager', 'admin'):
-        return redirect('login')
+        return redirect(f"{reverse('login')}?next={reverse('order_list')}")
 
     orders = Order.objects.select_related(
         'product', 'product__name', 'user', 'status', 'pickup_point'
